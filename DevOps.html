@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Pipeline Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .scenario-box {
+            background: #f8f9fa;
+            border-left: 5px solid #e74c3c;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+        }
+        
+        .scenario-title {
+            color: #2c3e50;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .scenario-text {
+            color: #34495e;
+            line-height: 1.6;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .toolbox {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .toolbox-title {
+            color: #2c3e50;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .tool-item {
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: grab;
+            transition: transform 0.2s ease;
+            user-select: none;
+            font-size: 0.9em;
+            text-align: center;
+        }
+        
+        .tool-item:hover {
+            transform: translateY(-2px);
+            background: #2980b9;
+        }
+        
+        .tool-item:active {
+            cursor: grabbing;
+        }
+        
+        .pipeline-builder {
+            background: #ffffff;
+            border: 2px dashed #bdc3c7;
+            border-radius: 15px;
+            min-height: 400px;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .pipeline-title {
+            color: #2c3e50;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .drop-zone {
+            border: 2px dashed #95a5a6;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #95a5a6;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .drop-zone.drag-over {
+            border-color: #3498db;
+            background: #f1f8ff;
+            color: #3498db;
+        }
+        
+        .drop-zone.filled {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+            font-weight: bold;
+        }
+        
+        .pipeline-item {
+            background: #28a745;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .remove-btn {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+        }
+        
+        .pipeline-item:hover .remove-btn {
+            display: block;
+        }
+        
+        .results-panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .results-title {
+            color: #2c3e50;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .metric {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .metric-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            color: #2c3e50;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: transform 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+        
+        .feedback {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .arrow {
+            text-align: center;
+            color: #95a5a6;
+            font-size: 1.5em;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">DevOps Pipeline Builder</h1>
+            <p class="subtitle">Build your first CI/CD pipeline and see DevOps principles in action!</p>
+        </div>
+        
+        <div class="scenario-box">
+            <div class="scenario-title">Your Challenge</div>
+            <div class="scenario-text">
+                Your startup has grown from 2 developers to 20. Code deployments that used to take 10 minutes now take 3 hours and often fail. 
+                The CEO wants faster releases with fewer bugs. Build a DevOps pipeline to solve this problem using the tools below.
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="toolbox">
+                <div class="toolbox-title">DevOps Toolbox</div>
+                <div class="tool-item" draggable="true" data-tool="git">
+                    Git Version Control<br>
+                    <small>Track code changes</small>
+                </div>
+                <div class="tool-item" draggable="true" data-tool="automated-tests">
+                    Automated Testing<br>
+                    <small>Catch bugs early</small>
+                </div>
+                <div class="tool-item" draggable="true" data-tool="code-review">
+                    Code Review<br>
+                    <small>Team collaboration</small>
+                </div>
+                <div class="tool-item" draggable="true" data-tool="build-automation">
+                    Build Automation<br>
+                    <small>Consistent builds</small>
+                </div>
+                <div class="tool-item" draggable="true" data-tool="containerization">
+                    Containerization<br>
+                    <small>Portable deployments</small>
+                </div>
+                <div class="tool-item" draggable="true" data-tool="automated-deployment">
+                    Automated Deployment<br>
+                    <small>One-click releases</small>
+                </div>
+                <div class="tool-item" draggable="true" data-tool="monitoring">
+                    Monitoring & Alerts<br>
+                    <small>Know what's happening</small>
+                </div>
+                <div class="tool-item" draggable="true" data-tool="rollback">
+                    Automated Rollback<br>
+                    <small>Quick recovery</small>
+                </div>
+            </div>
+            
+            <div class="pipeline-builder">
+                <div class="pipeline-title">Your CI/CD Pipeline</div>
+                
+                <div class="drop-zone" data-stage="1">
+                    <span>1. Code Commit Stage</span>
+                </div>
+                <div class="arrow">↓</div>
+                
+                <div class="drop-zone" data-stage="2">
+                    <span>2. Quality Assurance Stage</span>
+                </div>
+                <div class="arrow">↓</div>
+                
+                <div class="drop-zone" data-stage="3">
+                    <span>3. Build Stage</span>
+                </div>
+                <div class="arrow">↓</div>
+                
+                <div class="drop-zone" data-stage="4">
+                    <span>4. Deployment Stage</span>
+                </div>
+                <div class="arrow">↓</div>
+                
+                <div class="drop-zone" data-stage="5">
+                    <span>5. Operations Stage</span>
+                </div>
+            </div>
+            
+            <div class="results-panel">
+                <div class="results-title">Impact Metrics</div>
+                
+                <div class="metric">
+                    <div class="metric-label">Deployment Time</div>
+                    <div class="metric-value" id="deployTime">3 hours</div>
+                </div>
+                
+                <div class="metric">
+                    <div class="metric-label">Failure Rate</div>
+                    <div class="metric-value" id="failureRate">40%</div>
+                </div>
+                
+                <div class="metric">
+                    <div class="metric-label">Recovery Time</div>
+                    <div class="metric-value" id="recoveryTime">4 hours</div>
+                </div>
+                
+                <div class="metric">
+                    <div class="metric-label">Team Collaboration</div>
+                    <div class="metric-value" id="collaboration">Poor</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <button class="btn" onclick="evaluatePipeline()">Test Your Pipeline</button>
+            <button class="btn btn-secondary" onclick="resetPipeline()">Start Over</button>
+        </div>
+        
+        <div class="feedback" id="feedback">
+            <div id="feedbackText"></div>
+        </div>
+    </div>
+
+    <script>
+        let pipeline = {};
+        let draggedTool = null;
+        
+        // Drag and drop functionality
+        document.querySelectorAll('.tool-item').forEach(tool => {
+            tool.addEventListener('dragstart', (e) => {
+                draggedTool = e.target.dataset.tool;
+            });
+        });
+        
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+            
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+            
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                
+                if (draggedTool && !zone.classList.contains('filled')) {
+                    addToPipeline(zone, draggedTool);
+                }
+            });
+        });
+        
+        function addToPipeline(zone, toolName) {
+            const stage = zone.dataset.stage;
+            pipeline[stage] = toolName;
+            
+            zone.classList.add('filled');
+            zone.innerHTML = `
+                <div class="pipeline-item">
+                    ${getToolDisplayName(toolName)}
+                    <button class="remove-btn" onclick="removeFromPipeline(${stage})">&times;</button>
+                </div>
+            `;
+            
+            updateMetrics();
+        }
+        
+        function removeFromPipeline(stage) {
+            delete pipeline[stage];
+            const zone = document.querySelector(`[data-stage="${stage}"]`);
+            zone.classList.remove('filled');
+            zone.innerHTML = `<span>${stage}. ${getStageDisplayName(stage)}</span>`;
+            updateMetrics();
+        }
+        
+        function getToolDisplayName(tool) {
+            const names = {
+                'git': 'Git Version Control',
+                'automated-tests': 'Automated Testing',
+                'code-review': 'Code Review',
+                'build-automation': 'Build Automation',
+                'containerization': 'Containerization',
+                'automated-deployment': 'Automated Deployment',
+                'monitoring': 'Monitoring & Alerts',
+                'rollback': 'Automated Rollback'
+            };
+            return names[tool] || tool;
+        }
+        
+        function getStageDisplayName(stage) {
+            const stages = {
+                '1': 'Code Commit Stage',
+                '2': 'Quality Assurance Stage',
+                '3': 'Build Stage',
+                '4': 'Deployment Stage',
+                '5': 'Operations Stage'
+            };
+            return stages[stage] || 'Stage';
+        }
+        
+        function updateMetrics() {
+            let deployTime = 180; // 3 hours in minutes
+            let failureRate = 40;
+            let recoveryTime = 240; // 4 hours in minutes
+            let collaboration = 'Poor';
+            
+            // Calculate improvements based on tools
+            Object.values(pipeline).forEach(tool => {
+                switch(tool) {
+                    case 'git':
+                        deployTime *= 0.9;
+                        collaboration = collaboration === 'Poor' ? 'Fair' : 'Good';
+                        break;
+                    case 'automated-tests':
+                        failureRate *= 0.6;
+                        deployTime *= 0.8;
+                        break;
+                    case 'code-review':
+                        failureRate *= 0.7;
+                        collaboration = 'Good';
+                        break;
+                    case 'build-automation':
+                        deployTime *= 0.5;
+                        failureRate *= 0.8;
+                        break;
+                    case 'containerization':
+                        deployTime *= 0.7;
+                        failureRate *= 0.9;
+                        break;
+                    case 'automated-deployment':
+                        deployTime *= 0.3;
+                        failureRate *= 0.8;
+                        break;
+                    case 'monitoring':
+                        recoveryTime *= 0.4;
+                        break;
+                    case 'rollback':
+                        recoveryTime *= 0.2;
+                        break;
+                }
+            });
+            
+            // Update display
+            document.getElementById('deployTime').textContent = deployTime < 60 ? 
+                Math.round(deployTime) + ' minutes' : 
+                Math.round(deployTime / 60 * 10) / 10 + ' hours';
+            document.getElementById('failureRate').textContent = Math.round(failureRate) + '%';
+            document.getElementById('recoveryTime').textContent = recoveryTime < 60 ? 
+                Math.round(recoveryTime) + ' minutes' : 
+                Math.round(recoveryTime / 60 * 10) / 10 + ' hours';
+            document.getElementById('collaboration').textContent = collaboration;
+        }
+        
+        function evaluatePipeline() {
+            const feedback = document.getElementById('feedback');
+            const feedbackText = document.getElementById('feedbackText');
+            
+            let score = 0;
+            let messages = [];
+            
+            // Evaluate pipeline
+            if (pipeline['1'] === 'git') {
+                score += 20;
+                messages.push('✓ Git version control provides collaboration foundation');
+            } else {
+                messages.push('⚠ Consider Git for version control and team collaboration');
+            }
+            
+            if (pipeline['2'] === 'automated-tests' || pipeline['2'] === 'code-review') {
+                score += 20;
+                messages.push('✓ Quality assurance prevents bugs from reaching production');
+            } else {
+                messages.push('⚠ Quality gates are essential to catch issues early');
+            }
+            
+            if (pipeline['3'] === 'build-automation' || pipeline['3'] === 'containerization') {
+                score += 20;
+                messages.push('✓ Automated builds ensure consistency');
+            } else {
+                messages.push('⚠ Build automation eliminates manual errors');
+            }
+            
+            if (pipeline['4'] === 'automated-deployment') {
+                score += 20;
+                messages.push('✓ Automated deployment enables frequent, reliable releases');
+            } else {
+                messages.push('⚠ Manual deployments are error-prone and slow');
+            }
+            
+            if (pipeline['5'] === 'monitoring' || pipeline['5'] === 'rollback') {
+                score += 20;
+                messages.push('✓ Operations tools enable quick response to issues');
+            } else {
+                messages.push('⚠ Monitoring and rollback capabilities are crucial for reliability');
+            }
+            
+            // Generate feedback
+            let finalMessage = `<h3>Pipeline Score: ${score}/100</h3><br>`;
+            
+            if (score >= 80) {
+                finalMessage += '<strong>Excellent pipeline!</strong> You understand how DevOps tools work together to create faster, more reliable deployments.<br><br>';
+            } else if (score >= 60) {
+                finalMessage += '<strong>Good start!</strong> Your pipeline has some key components, but could be more complete.<br><br>';
+            } else {
+                finalMessage += '<strong>Keep building!</strong> DevOps is about connecting the right tools at the right stages.<br><br>';
+            }
+            
+            finalMessage += messages.join('<br>');
+            finalMessage += '<br><br><strong>Key DevOps Principles Demonstrated:</strong><br>';
+            finalMessage += '• <strong>Automation:</strong> Reduces manual effort and errors<br>';
+            finalMessage += '• <strong>Collaboration:</strong> Tools that bring teams together<br>';
+            finalMessage += '• <strong>Measurement:</strong> Monitoring provides visibility<br>';
+            finalMessage += '• <strong>Speed:</strong> Faster, more frequent releases';
+            
+            feedbackText.innerHTML = finalMessage;
+            feedback.classList.add('show');
+        }
+        
+        function resetPipeline() {
+            pipeline = {};
+            document.querySelectorAll('.drop-zone').forEach((zone, index) => {
+                zone.classList.remove('filled');
+                zone.innerHTML = `<span>${index + 1}. ${getStageDisplayName((index + 1).toString())}</span>`;
+            });
+            document.getElementById('feedback').classList.remove('show');
+            updateMetrics();
+        }
+        
+        // Initialize
+        updateMetrics();
+    </script>
+</body>
+</html>
